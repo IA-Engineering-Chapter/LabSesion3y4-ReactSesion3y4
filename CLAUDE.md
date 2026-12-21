@@ -216,6 +216,16 @@ Convenciones de código: TypeScript `strict`, imports con `@/`, comillas simples
 |---|---|---|
 | `react-rules` | `.claude/skills/react-rules/SKILL.md` | Genera y mantiene la app React + TypeScript (React >= 19.3.1, Vite) con Zustand, Zod, React Hook Form y React Query, siguiendo las reglas de componentes, estado y `useEffect` del proyecto. |
 | `web-design-guidelines` | `.claude/skills/web-design-guidelines` → `.agents/skills/web-design-guidelines/SKILL.md` | Revisa el código de UI según las Web Interface Guidelines de Vercel (accesibilidad, UX, diseño) y reporta hallazgos en formato `archivo:línea`. |
+| `reqflow-api` | `.claude/skills/reqflow-api` → `.agents/skills/reqflow-api/SKILL.md` | Contrato: fija endpoints, esquemas, errores y roles antes de escribir código. Deja `01-api-contrato.md`. |
+| `reqflow-backend` | `.claude/skills/reqflow-backend` → `.agents/skills/reqflow-backend/SKILL.md` | Diseño e implementación del backend Quarkus a partir del contrato aprobado. Deja `02-backend-diseno.md` y el código. |
+| `reqflow-frontend` | `.claude/skills/reqflow-frontend` → `.agents/skills/reqflow-frontend/SKILL.md` | Diseño e implementación del frontend React: estados de UI y su componente. Deja `03-frontend-estados.md` y el código. |
+| `reqflow-test` | `.claude/skills/reqflow-test` → `.agents/skills/reqflow-test/SKILL.md` | Validación: matriz requisito → escenario → prueba → evidencia. Deja `04-test-matriz.md`. |
+| `reqflow-docs-review` | `.claude/skills/reqflow-docs-review` → `.agents/skills/reqflow-docs-review/SKILL.md` | Registro y decisión final: decisiones, runbook, hallazgos y aprobación. Deja `05-decision.md`. |
+
+Los `reqflow-*` son los Templates del SDLC de ReqFlow. Se ejecutan solo cuando el usuario los pide
+(`/reqflow-api HU-01`) y sus artefactos van en `docs/sdlc/HU-XX/` del repositorio del backend. Vienen de
+`IA-Engineering-Chapter/reqflow-skills` (versión fijada en `skills-lock.json`): se cambian allí y se
+actualizan con `npx skills update`, nunca editando la copia instalada.
 
 ## Skill trigger rules
 
