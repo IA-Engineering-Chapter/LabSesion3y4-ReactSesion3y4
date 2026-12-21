@@ -246,3 +246,7 @@ actualizan con `npx skills update`, nunca editando la copia instalada.
   - Validar componentes o páginas recién creados o modificados con `react-rules`, cuando se pida una revisión de calidad visual o de accesibilidad.
 
   Si no se indican archivos o un patrón, pregunta cuáles revisar.
+
+- **`reqflow-*`**: usa un Template `reqflow-*` solo cuando el usuario pida una fase concreta de una HU
+  (`/reqflow-api HU-01`). Sigue el orden API → Backend → Frontend → Test → Docs · Review
+  y no empieces una fase si la anterior no tiene su artefacto aprobado.
