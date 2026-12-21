@@ -1,153 +1,280 @@
 ---
 name: react-rules
-description: Genera y mantiene proyectos React con TypeScript (React 19.3.1+, Vite, Zustand, Zod, React Hook Form, TanStack Query) siguiendo reglas estrictas de buenas prácticas de React. Úsala siempre que el usuario pida crear una aplicación, proyecto o componente React, o agregar/modificar componentes, hooks, custom hooks, estado global, formularios, validaciones, fetching de datos o cualquier lógica de UI en React, aunque no mencione explícitamente TypeScript, Zustand ni "reglas". También aplica al revisar o refactorizar código React existente.
+description: Genera y mantiene proyectos React con TypeScript (React 19.3.1 o superior, Vite) siguiendo buenas prácticas - Zustand para estado global, Zod para validación, React Hook Form + Zod en formularios, React Query (o SWR) para datos de API, custom hooks y uso correcto de useEffect. Usa esta skill siempre que el usuario pida crear una aplicación, proyecto o frontend React, o agregar o modificar componentes, páginas, hooks, stores, estado global, formularios, validaciones, llamadas a una API o lógica de UI en React, aunque no mencione la skill por nombre (por ejemplo "crea el frontend para la API", "agrega un formulario de login", "haz un listado de productos que consuma el backend", "refactoriza este componente").
 ---
 
 # React Rules
 
-Esta skill define cómo crear y modificar código React en este proyecto. El objetivo es código tipado, predecible y fácil de mantener: componentes puros y pequeños, estado inmutable y efectos solo donde de verdad hacen falta.
+Skill para crear y evolucionar aplicaciones React con TypeScript que sean fáciles de leer, tipadas de punta a punta y predecibles. Las reglas no son caprichos: cada una evita una clase concreta de bugs (renders de más, estado desincronizado, datos sin validar). Cuando una regla parezca no encajar en un caso, entiende su motivo y aplica el espíritu, no la letra.
 
-Para ejemplos de código concretos de cada regla, lee `references/patterns.md`.
+## 1. Versiones y stack
 
-## 1. Stack y versiones
-
-Antes de crear un proyecto o añadir dependencias, comprueba las versiones actuales con `npm view <paquete> version` (referencia: https://www.npmjs.com/package/react). Las versiones mínimas son:
+Antes de crear o actualizar un proyecto, consulta la versión vigente con `npm view <paquete> version` y usa la última estable. Mínimos:
 
 | Paquete | Uso | Mínimo |
 |---|---|---|
 | `react`, `react-dom` | UI | **19.3.1** |
-| `typescript` | Tipado | última estable |
+| `typescript` | Tipado (`strict: true`) | última estable |
 | `vite` + `@vitejs/plugin-react` | Build y dev server | última estable |
-| `zustand` | Estado global | 5.x |
-| `zod` | Validación de esquemas | 4.x |
-| `react-hook-form` + `@hookform/resolvers` | Formularios | 7.x |
-| `@tanstack/react-query` (o `swr`) | Datos remotos con cache | 5.x |
+| `zustand` | Estado global del cliente | 5.x |
+| `zod` | Validación con esquemas | 4.x |
+| `react-hook-form` + `@hookform/resolvers` | Formularios | últimas estables |
+| `@tanstack/react-query` | Datos de API con cache (alternativa: `swr`) | 5.x |
 
-Si la versión de React que instala la plantilla es menor que 19.3.1, actualízala explícitamente (`npm install react@latest react-dom@latest`) y verifica en `package.json`.
-
-Usa siempre TypeScript (`.ts` / `.tsx`), nunca `.js` / `.jsx`: el tipado detecta errores antes de ejecutar y documenta los contratos entre componentes. Activa `"strict": true` en `tsconfig`. Evita `any`; si un tipo es desconocido usa `unknown` y valídalo con Zod.
+Nunca uses JavaScript (`.js`/`.jsx`) para código de la app: todo es `.ts`/`.tsx`. TypeScript detecta en compilación errores de props, de respuestas de API y de estado que en JS solo aparecerían en producción.
 
 ## 2. Crear un proyecto nuevo
 
 ```bash
-npm create vite@latest <nombre> -- --template react-ts
-cd <nombre>
+npm create vite@latest <nombre-app> -- --template react-ts
+cd <nombre-app>
 npm install react@latest react-dom@latest
 npm install zustand zod react-hook-form @hookform/resolvers @tanstack/react-query
-npm install
+npm install -D @types/react@latest @types/react-dom@latest
 ```
 
-Estructura de carpetas recomendada:
+Verifica en `package.json` que `react` y `react-dom` quedaron en `>= 19.3.1` y que `tsconfig` tiene `"strict": true`. Si el directorio actual ya es la carpeta del proyecto y está vacío, usa `.` como nombre.
+
+### Estructura de carpetas
 
 ```
 src/
-├── main.tsx              # Punto de entrada: monta <App/> con QueryClientProvider
-├── App.tsx               # Composición de alto nivel / rutas
-├── components/           # Componentes de UI reutilizables y pequeños
-│   └── ui/               # Botones, inputs, etc. genéricos
-├── features/             # Módulos por funcionalidad
-│   └── <feature>/
-│       ├── components/   # Componentes propios de la feature
-│       ├── hooks/        # Custom hooks de la feature
-│       ├── schemas.ts    # Esquemas Zod + tipos inferidos
-│       └── api.ts        # Funciones de acceso a la API
-├── hooks/                # Custom hooks compartidos (useAuth, useDebounce...)
-├── store/                # Stores de Zustand
-├── schemas/              # Esquemas Zod compartidos
-├── services/             # Cliente HTTP, configuración de API
-├── lib/                  # Utilidades puras (queryClient, formatters)
-└── types/                # Tipos globales
+├── main.tsx              # createRoot + QueryClientProvider
+├── App.tsx               # composición de rutas/páginas
+├── api/                  # cliente HTTP y funciones fetch por recurso (productApi.ts)
+├── schemas/              # esquemas Zod + tipos inferidos (product.schema.ts)
+├── store/                # stores de Zustand (useCartStore.ts)
+├── hooks/                # custom hooks (useProducts.ts, useAuth.ts)
+├── components/           # componentes pequeños y reutilizables
+│   └── ProductCard/
+│       └── ProductCard.tsx
+├── pages/                # componentes de página que componen otros
+└── utils/                # funciones puras compartidas
 ```
 
-Al terminar, ejecuta `npm run build` (compila TypeScript) para confirmar que no hay errores de tipos.
+Organiza por tipo como arriba en apps pequeñas; si la app crece, agrupa por feature (`features/products/{api,components,hooks,schemas}`) manteniendo las mismas capas dentro.
 
-## 3. Estado global con Zustand
+La URL base de la API va en una variable de entorno (`VITE_API_URL` en `.env`, con un `.env.example` versionado), nunca escrita en el código.
 
-Usa Zustand para estado compartido entre componentes que no tienen relación directa (sesión, carrito, preferencias). Crea el store con `create()` definiendo estado **y** acciones en el mismo lugar, tipado con una interfaz:
+## 3. Reglas de componentes
 
-- En Zustand 5 con TypeScript usa la forma currificada `create<State>()((set) => ({ ... }))`.
-- Las acciones actualizan con `set` devolviendo objetos/arrays nuevos.
-- En los componentes selecciona solo lo que necesitas (`useCartStore((s) => s.items)`) para evitar renders innecesarios.
-- No metas en Zustand datos del servidor: eso es trabajo de React Query (sección 6). Zustand es para estado del cliente.
+- **Componentes pequeños con una sola responsabilidad.** Si un componente obtiene datos, filtra, maneja un formulario y pinta una tabla, divídelo. Señal de alerta: más de ~150 líneas o más de un motivo para cambiar. Separa "contenedor" (obtiene datos vía hooks) de "presentación" (recibe props y pinta).
+- **Props tipadas** con `type Props = {...}`; no uses `any`. Exporta los tipos que otros componentes necesiten.
+- **Comunicación hijo → padre con callbacks por props** (`onChange`, `onSelect`, `onSubmit`). El hijo los llama en el event handler donde ocurre el cambio, no en un effect que observa su propio estado.
+- **Componentes y hooks puros:** el render solo calcula JSX a partir de props, estado y contexto. Nada de llamadas a API, `localStorage`, mutar variables externas o `Math.random()` para keys durante el render. React puede renderizar varias veces (StrictMode, concurrent rendering) y un side effect en el render se ejecutaría otras tantas.
+- **Reglas de los hooks:** llámalos siempre en el nivel superior del componente o de otro hook, nunca dentro de `if`, bucles, callbacks o funciones anidadas. React identifica cada hook por su orden de llamada; si el orden cambia entre renders, el estado se cruza.
 
-## 4. Validación con Zod
+## 4. Estado
 
-- Define esquemas con `z.object`, `z.string`, `z.number`, etc., y obtén el tipo con `z.infer<typeof schema>` en vez de duplicar interfaces a mano.
-- Usa `parse` cuando un dato inválido sea un error excepcional (lanza excepción) y `safeParse` cuando quieras manejar el error sin `try/catch` (devuelve `{ success, data | error }`).
-- Valida siempre los datos que entran desde fuera (respuestas de API, `localStorage`, parámetros de URL): TypeScript no comprueba nada en tiempo de ejecución.
+- **Nunca mutes el estado.** Crea copias nuevas: `setItems([...items, nuevo])`, `setUser({ ...user, name })`, `items.map(...)`, `items.filter(...)`. React compara por referencia; si mutas, no detecta el cambio y no re-renderiza (o lo hace con datos inconsistentes). Evita `push`, `splice`, `sort` in-place y asignaciones directas sobre estado.
+- **Estado local primero** (`useState`/`useReducer`); sube el estado al ancestro común solo cuando dos componentes lo comparten.
+- **Zustand para estado global del cliente** (carrito, sesión, preferencias de UI). No lo uses para cachear datos del servidor: eso es trabajo de React Query.
+- **Estado derivado se calcula, no se guarda.** Si un valor se obtiene de props o de otro estado (total, lista filtrada, nombre completo), calcúlalo en el render. Guardarlo en estado duplica la fuente de verdad y obliga a sincronizarlo.
+- **Para reiniciar estado usa `key`:** `<ProfileForm key={userId} userId={userId} />` monta un componente nuevo cuando cambia el usuario. Si solo hay que ajustar parte del estado, derívalo de las props o actualízalo en el event handler que provoca el cambio.
 
-## 5. Formularios: React Hook Form + Zod
+### Store de Zustand
 
-Integra Zod con React Hook Form mediante `zodResolver` de `@hookform/resolvers/zod`. Así el esquema es la única fuente de verdad para tipos y validación:
+Un store por dominio, creado con `create()`, con estado y acciones juntos. Las acciones devuelven objetos nuevos:
 
-- `useForm<FormValues>({ resolver: zodResolver(schema), defaultValues })`.
-- Registra campos con `register` y muestra `formState.errors`.
-- El envío va en el handler de `handleSubmit`, nunca en un efecto.
+```ts
+// src/store/useCartStore.ts
+import { create } from 'zustand';
+import type { Product } from '../schemas/product.schema';
 
-## 6. Datos de API: React Query o SWR
+type CartItem = { product: Product; quantity: number };
 
-Cuando un componente necesite datos de una API, y especialmente si se comparten o reutilizan entre varios componentes, usa TanStack Query (`useQuery`, `useMutation`) o SWR. Te dan cache, deduplicación, refetch automático y estados de carga/error sin escribir `useEffect` + `useState` a mano.
+type CartState = {
+  items: CartItem[];
+  addItem: (product: Product) => void;
+  removeItem: (productId: number) => void;
+  clear: () => void;
+};
 
-- Envuelve las queries en custom hooks (`useUsers()`, `useProduct(id)`).
-- Usa query keys estables y descriptivas (`['users', id]`).
-- Valida la respuesta con Zod dentro de la función de fetch.
-- Tras una mutación, invalida las queries afectadas con `queryClient.invalidateQueries`.
+export const useCartStore = create<CartState>()((set) => ({
+  items: [],
+  addItem: (product) =>
+    set((state) => {
+      const exists = state.items.some((i) => i.product.id === product.id);
+      return {
+        items: exists
+          ? state.items.map((i) =>
+              i.product.id === product.id ? { ...i, quantity: i.quantity + 1 } : i,
+            )
+          : [...state.items, { product, quantity: 1 }],
+      };
+    }),
+  removeItem: (productId) =>
+    set((state) => ({ items: state.items.filter((i) => i.product.id !== productId) })),
+  clear: () => set({ items: [] }),
+}));
+```
 
-## 7. Reglas de componentes
+En los componentes usa selectores para suscribirte solo a lo que necesitas y evitar renders de más: `const items = useCartStore((s) => s.items);`.
 
-- **Pequeños y con una sola responsabilidad.** Si un componente obtiene datos, gestiona un formulario y pinta una lista, divídelo. Separa componentes de presentación (reciben props, pintan) de los que orquestan lógica.
-- **Puros.** Con las mismas props y estado devuelven el mismo JSX. Nada de side effects durante el render: no hagas fetch, no modifiques variables externas, no toques el DOM, no llames a `setState` incondicionalmente en el cuerpo del componente. React puede renderizar varias veces (StrictMode lo hace adrede) y esos efectos se repetirían.
-- **Tipa las props** con `type` o `interface`; tipa los callbacks (`onChange: (value: string) => void`).
-- **Comunicación hijo → padre con callbacks por props.** El hijo llama al callback desde su event handler en el momento en que algo cambia; no uses un `useEffect` en el hijo que "observe" su estado para avisar al padre.
+## 5. Validación con Zod
 
-## 8. Estado inmutable
+Define esquemas en `src/schemas/` y deriva los tipos con `z.infer` para no escribir el tipo dos veces:
 
-Nunca mutes estado directamente (`state.items.push(x)`, `user.name = 'x'`). React compara por referencia: si mutas, no detecta el cambio y no re-renderiza, o produce bugs difíciles de rastrear. Crea siempre copias nuevas:
+```ts
+// src/schemas/product.schema.ts
+import { z } from 'zod';
 
-- Arrays: `[...items, nuevo]`, `items.filter(...)`, `items.map(...)`, `toSorted()`.
-- Objetos: `{ ...user, name: 'x' }`, con spreads anidados para niveles profundos.
+export const productSchema = z.object({
+  id: z.number().int().positive(),
+  name: z.string().min(1, 'El nombre es obligatorio'),
+  price: z.number().nonnegative(),
+});
 
-Esto aplica igual dentro de `useState`, `useReducer` y las acciones de Zustand.
+export const productListSchema = z.array(productSchema);
+export type Product = z.infer<typeof productSchema>;
 
-## 9. useEffect: solo para sistemas externos
+// Para formularios, el esquema de entrada no lleva id
+export const productFormSchema = productSchema.omit({ id: true });
+export type ProductFormValues = z.infer<typeof productFormSchema>;
+```
 
-`useEffect` sirve para **sincronizar** el componente con algo fuera de React: una suscripción, un WebSocket, una librería no-React, APIs del DOM (`addEventListener`, focus, medir tamaño), timers. Antes de escribir un efecto, pregúntate: "¿con qué sistema externo estoy sincronizando?". Si no hay respuesta, probablemente no necesitas el efecto.
+- Usa `parse` cuando un dato inválido es un error que debe propagarse (respuestas de API: React Query lo convierte en estado `error`).
+- Usa `safeParse` cuando quieres decidir qué hacer con el error sin `try/catch` (datos de `localStorage`, query params, entrada externa opcional).
 
-**No uses useEffect para:**
+Valida en los bordes: lo que llega de la API, del storage o del usuario. Dentro de la app confía en los tipos.
 
-- **Lógica derivada de props o estado.** Calcúlala directamente en el render (`const fullName = first + ' ' + last`). Guardarla en estado y sincronizarla con un efecto provoca un render extra y estados inconsistentes.
-- **Responder a interacciones del usuario.** Lo que ocurre porque el usuario hizo clic o envió un formulario va en el event handler. El efecto no sabe *por qué* cambió algo; el handler sí.
-- **Reiniciar estado cuando cambia una prop.** Usa `key` en el componente (`<Profile key={userId} />`) para que React lo remonte con estado limpio, o ajusta el estado en el evento que provoca el cambio.
-- **Pedir datos que se comparten.** Usa React Query / SWR.
+## 6. Formularios: React Hook Form + Zod
 
-Cuando sí uses un efecto:
+```tsx
+// src/components/ProductForm/ProductForm.tsx
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { productFormSchema, type ProductFormValues } from '../../schemas/product.schema';
 
-- Mantenlo simple: un efecto, un propósito. Si sincroniza dos cosas distintas, sepáralo en dos.
-- Declara todas las dependencias reales; no silencies `react-hooks/exhaustive-deps`.
-- Devuelve una función de limpieza cuando te suscribas, crees timers o abras conexiones.
+type Props = {
+  defaultValues?: ProductFormValues;
+  onSubmit: (values: ProductFormValues) => void;
+};
 
-## 10. Cálculos costosos: useMemo
+export function ProductForm({ defaultValues, onSubmit }: Props) {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<ProductFormValues>({
+    resolver: zodResolver(productFormSchema),
+    defaultValues,
+  });
 
-Usa `useMemo` para cachear cálculos realmente costosos (filtrar/ordenar listas grandes, transformaciones pesadas) cuyos inputs no cambian en cada render. No lo uses para cálculos triviales: añade complejidad sin beneficio.
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <label>
+        Nombre
+        <input {...register('name')} />
+      </label>
+      {errors.name && <p role="alert">{errors.name.message}</p>}
 
-## 11. Custom hooks y lógica compartida
+      <label>
+        Precio
+        <input type="number" step="0.01" {...register('price', { valueAsNumber: true })} />
+      </label>
+      {errors.price && <p role="alert">{errors.price.message}</p>}
 
-- Extrae la lógica reutilizable o que ensucia el componente en custom hooks con prefijo `use` (`useAuth`, `useFetch`, `useDebounce`, `useLocalStorage`). El componente queda describiendo *qué* muestra, el hook *cómo* obtiene los datos.
-- Si dos event handlers comparten lógica, extráela a una función reutilizable (o a un hook si usa estado) y llámala desde ambos handlers, en lugar de moverla a un efecto que reaccione al cambio.
-- Los custom hooks también deben ser puros y seguir las reglas de los hooks.
+      <button type="submit" disabled={isSubmitting}>Guardar</button>
+    </form>
+  );
+}
+```
 
-## 12. Reglas de los hooks
+El formulario no sabe a dónde se envían los datos: recibe `onSubmit` por props y el padre decide (normalmente una mutation de React Query). Así el componente es reutilizable para crear y editar.
 
-- Llama a los hooks solo en el nivel superior de un componente o custom hook.
-- Nunca dentro de bucles, condicionales, funciones anidadas, callbacks ni después de un `return` temprano. React identifica cada hook por su orden de llamada; si el orden cambia entre renders, el estado se asigna al hook equivocado.
-- Si necesitas lógica condicional, pon la condición *dentro* del hook o renderiza un componente distinto.
+## 7. Datos de API: React Query (o SWR)
 
-## Checklist antes de terminar
+Usa React Query cuando un componente obtiene datos de una API, y en especial cuando esos datos se comparten o reutilizan entre componentes: aporta cache, deduplicación, estados de carga/error y refetch automático sin escribir un solo `useEffect`. Si el proyecto ya usa SWR, sigue con SWR; no mezcles ambos.
 
-- [ ] React ≥ 19.3.1 en `package.json`, todo en `.ts/.tsx` y `npm run build` sin errores.
-- [ ] Ningún `useEffect` calcula datos derivados, reacciona a clics ni pide datos compartidos.
-- [ ] Ninguna mutación directa de estado (busca `push`, `splice`, `sort()`, asignaciones a propiedades del estado).
-- [ ] Formularios con React Hook Form + `zodResolver`; datos externos validados con Zod.
-- [ ] Estado global en Zustand; datos de servidor en React Query/SWR.
-- [ ] Componentes pequeños y puros; lógica reutilizable en custom hooks.
-- [ ] Hooks solo en el nivel superior.
+```ts
+// src/api/productApi.ts
+import { productListSchema, productSchema, type Product, type ProductFormValues } from '../schemas/product.schema';
+
+const BASE_URL = import.meta.env.VITE_API_URL;
+
+export async function fetchProducts(): Promise<Product[]> {
+  const res = await fetch(`${BASE_URL}/products`);
+  if (!res.ok) throw new Error(`Error ${res.status} al obtener productos`);
+  return productListSchema.parse(await res.json());
+}
+
+export async function createProduct(values: ProductFormValues): Promise<Product> {
+  const res = await fetch(`${BASE_URL}/products`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(values),
+  });
+  if (!res.ok) throw new Error(`Error ${res.status} al crear producto`);
+  return productSchema.parse(await res.json());
+}
+```
+
+```ts
+// src/hooks/useProducts.ts
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { createProduct, fetchProducts } from '../api/productApi';
+
+export const productKeys = { all: ['products'] as const };
+
+export function useProducts() {
+  return useQuery({ queryKey: productKeys.all, queryFn: fetchProducts });
+}
+
+export function useCreateProduct() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createProduct,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: productKeys.all }),
+  });
+}
+```
+
+Registra el `QueryClientProvider` una sola vez en `main.tsx`, con el `QueryClient` creado fuera del componente.
+
+## 8. useEffect: solo para sincronizar con sistemas externos
+
+`useEffect` sirve para mantener React sincronizado con algo que está **fuera** de React: una suscripción, un WebSocket, una API del navegador (`document.title`, `IntersectionObserver`, eventos de `window`), una librería no-React (mapas, gráficos). Si no hay un sistema externo, probablemente no necesitas un effect.
+
+| Situación | No hagas | Haz |
+|---|---|---|
+| Valor derivado de props/estado | `useEffect(() => setTotal(...), [items])` | `const total = items.reduce(...)` en el render |
+| Cálculo costoso | effect + estado | `useMemo(() => ..., [deps])` |
+| Reacción a un clic o submit | effect que observa un flag | lógica dentro del event handler |
+| Avisar al padre de un cambio | effect que llama `onChange` | llamar `onChange` en el handler que cambió el valor |
+| Reiniciar estado al cambiar una prop | effect que hace `setState` | `key` en el componente |
+| Obtener datos de una API | `useEffect` + `fetch` + `useState` | React Query / SWR |
+
+Cuando sí uses un effect:
+
+- Mantenlo simple: una sola sincronización por effect. Si sincroniza dos cosas independientes, sepáralo en dos.
+- Declara todas las dependencias que usa; no silencies `react-hooks/exhaustive-deps`. Si una dependencia cambia demasiado, mueve el objeto/función dentro del effect o fuera del componente.
+- Devuelve siempre la función de limpieza cuando suscribes, conectas o agregas listeners.
+
+```ts
+useEffect(() => {
+  const onResize = () => setWidth(window.innerWidth);
+  window.addEventListener('resize', onResize);
+  return () => window.removeEventListener('resize', onResize);
+}, []);
+```
+
+Si necesitas compartir lógica entre varios eventos (por ejemplo, mostrar una notificación tras comprar desde dos botones distintos), extráela a una función y llámala desde cada handler, no a un effect que reaccione a un cambio de estado.
+
+## 9. Custom hooks y rendimiento
+
+- **Extrae lógica reutilizable a custom hooks** (`useAuth`, `useProducts`, `useDebounce`, `useWindowWidth`) en `src/hooks/`. Su nombre empieza por `use`, son puros y devuelven datos y funciones, no JSX. El componente queda como "qué se muestra" y el hook como "de dónde sale y cómo cambia".
+- **`useMemo` para cálculos costosos** (filtrar/ordenar listas grandes, transformaciones pesadas) cuyas dependencias no cambian en cada render. No envuelvas cálculos triviales: la memoización también cuesta y añade ruido.
+- `useCallback` solo cuando pasas una función a un hijo memoizado (`memo`) o es dependencia de un effect.
+
+## 10. Checklist antes de terminar
+
+Repasa el código que generaste o modificaste:
+
+1. `react`/`react-dom` >= 19.3.1 y todo el código en `.ts`/`.tsx` con `strict`.
+2. Ningún `any`, ni mutación de estado (`push`, `splice`, asignación directa).
+3. Ningún `useEffect` que derive estado, responda a eventos del usuario o haga fetch manual.
+4. Ningún hook llamado de forma condicional o dentro de bucles/callbacks.
+5. Datos externos validados con Zod; formularios con React Hook Form + `zodResolver`.
+6. Componentes cortos, con una responsabilidad y comunicación al padre por callbacks.
+7. Ejecuta `npx tsc --noEmit` (o `npm run build`) y `npm run lint` si existe, y corrige los errores antes de dar el trabajo por terminado.
