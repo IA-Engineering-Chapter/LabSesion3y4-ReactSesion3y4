@@ -24,7 +24,7 @@ vercel.json         rewrites: /api/* → https://curso-quarkus-api.onrender.com/
 ## Stack
 
 React 19.3.1 o superior · TypeScript `strict` · Vite · Zustand · TanStack React Query · Zod ·
-React Hook Form + `@hookform/resolvers`. Antes de instalar, consulta la versión vigente con `npm view`.
+React Hook Form + `@hookform/resolvers` · Vitest + Testing Library (jsdom). Antes de instalar, consulta la versión vigente con `npm view`.
 
 ## Estructura prevista
 
@@ -143,6 +143,11 @@ Cómo integrarse:
 - Borrar: `ConfirmDialog` y, si era el último de la página, vuelve a la anterior.
 - Rol `user`: misma tabla y filtros, sin "Nuevo" ni acciones por fila.
 - La búsqueda de la API distingue acentos: "mon" no encuentra "Mónica".
+- Teléfono (HU-01): `phone` es `string | null` en `customerSchema` y opcional en `customerFormSchema`
+  (`trim` + `^(\+?[0-9]{7,15})?$`, mensaje igual al de la API). Vacío se envía como `""` y la API guarda
+  `null`; el formulario siempre envía `phone`, porque un `PUT` sin él lo borra. `toCustomerFormValues`
+  pasa `null` a `''` al editar. Input `type="tel"`, `inputMode="numeric"`, `autocomplete="tel"`; la tabla
+  muestra «—» con `sr-only` «Sin teléfono». No se filtra ni se ordena por teléfono.
 
 ## Usuarios (solo admin)
 
@@ -204,8 +209,9 @@ Cómo integrarse:
 
 ## Comandos
 
-`npm run dev` (puerto 5173), `npm run build` (incluye `tsc -b`), `npm run lint` (oxlint) y
-`npx tsc -b` para solo tipar. Node.js `^20.19.0 || >=22.12.0` (requisito de Vite).
+`npm run dev` (puerto 5173), `npm run build` (incluye `tsc -b`), `npm run lint` (oxlint), `npm test`
+(Vitest: `*.test.ts[x]` junto al código, setup en `src/test/setup.ts`, datos ficticios en
+`src/test/customers.ts`) y `npx tsc -b` para solo tipar. Node.js `^20.19.0 || >=22.12.0` (requisito de Vite).
 
 Convenciones de código: TypeScript `strict`, imports con `@/`, comillas simples y sin punto y coma
 (estilo de la plantilla de Vite).
@@ -216,6 +222,16 @@ Convenciones de código: TypeScript `strict`, imports con `@/`, comillas simples
 |---|---|---|
 | `react-rules` | `.claude/skills/react-rules/SKILL.md` | Genera y mantiene la app React + TypeScript (React >= 19.3.1, Vite) con Zustand, Zod, React Hook Form y React Query, siguiendo las reglas de componentes, estado y `useEffect` del proyecto. |
 | `web-design-guidelines` | `.claude/skills/web-design-guidelines` → `.agents/skills/web-design-guidelines/SKILL.md` | Revisa el código de UI según las Web Interface Guidelines de Vercel (accesibilidad, UX, diseño) y reporta hallazgos en formato `archivo:línea`. |
+| `reqflow-api` | `.claude/skills/reqflow-api` → `.agents/skills/reqflow-api/SKILL.md` | Contrato: fija endpoints, esquemas, errores y roles antes de escribir código. Deja `01-api-contrato.md`. |
+| `reqflow-backend` | `.claude/skills/reqflow-backend` → `.agents/skills/reqflow-backend/SKILL.md` | Diseño e implementación del backend Quarkus a partir del contrato aprobado. Deja `02-backend-diseno.md` y el código. |
+| `reqflow-frontend` | `.claude/skills/reqflow-frontend` → `.agents/skills/reqflow-frontend/SKILL.md` | Diseño e implementación del frontend React: estados de UI y su componente. Deja `03-frontend-estados.md` y el código. |
+| `reqflow-test` | `.claude/skills/reqflow-test` → `.agents/skills/reqflow-test/SKILL.md` | Validación: matriz requisito → escenario → prueba → evidencia. Deja `04-test-matriz.md`. |
+| `reqflow-docs-review` | `.claude/skills/reqflow-docs-review` → `.agents/skills/reqflow-docs-review/SKILL.md` | Registro y decisión final: decisiones, runbook, hallazgos y aprobación. Deja `05-decision.md`. |
+
+Los `reqflow-*` son los Templates del SDLC de ReqFlow. Se ejecutan solo cuando el usuario los pide
+(`/reqflow-api HU-01`) y sus artefactos van en `docs/sdlc/HU-XX/` del repositorio del backend. Vienen de
+`IA-Engineering-Chapter/reqflow-skills` (versión fijada en `skills-lock.json`): se cambian allí y se
+actualizan con `npx skills update`, nunca editando la copia instalada.
 
 ## Skill trigger rules
 
@@ -236,3 +252,7 @@ Convenciones de código: TypeScript `strict`, imports con `@/`, comillas simples
   - Validar componentes o páginas recién creados o modificados con `react-rules`, cuando se pida una revisión de calidad visual o de accesibilidad.
 
   Si no se indican archivos o un patrón, pregunta cuáles revisar.
+
+- **`reqflow-*`**: usa un Template `reqflow-*` solo cuando el usuario pida una fase concreta de una HU
+  (`/reqflow-api HU-01`). Sigue el orden API → Backend → Frontend → Test → Docs · Review
+  y no empieces una fase si la anterior no tiene su artefacto aprobado.
