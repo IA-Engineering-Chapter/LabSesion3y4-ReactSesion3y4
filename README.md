@@ -16,6 +16,7 @@ Se construyó paso a paso con el wizard de [docs/plan-frontend.md](docs/plan-fro
   usuarios: total, administradores, distribución por rol con su estado y últimos usuarios.
 - **Clientes** (`/customers`): listado paginado y ordenable, búsqueda por nombre, apellido y email,
   filtro por fecha de alta, y alta, edición y borrado (solo `admin`). El rol `user` solo consulta.
+  Cada cliente tiene un teléfono opcional (`+` y de 7 a 15 dígitos); el listado muestra «—» si no tiene.
 - **Usuarios** (`/users`, solo `admin`): listado, filtros por email, rol y fecha, detalle, alta,
   edición (incluido el cambio de rol entre `user` y `admin`) y borrado. La UI repite las reglas de
   la API: nadie se elimina a sí mismo y el único admin no se elimina ni cambia de rol.
@@ -39,6 +40,7 @@ Se construyó paso a paso con el wizard de [docs/plan-frontend.md](docs/plan-fro
 | React Hook Form + `@hookform/resolvers` | Formularios validados con Zod |
 | React Router 8 | Rutas y rutas protegidas por sesión y rol |
 | Tailwind CSS 4 + `lucide-react` | Estilos e íconos |
+| Vitest + Testing Library (jsdom) | Pruebas de esquemas y componentes |
 
 ## Estructura
 
@@ -116,6 +118,10 @@ npm run build
 
 ```bash
 npm run lint
+```
+
+```bash
+npm test
 ```
 
 ### Probar el frontend local contra la API en Render

@@ -24,7 +24,7 @@ vercel.json         rewrites: /api/* → https://curso-quarkus-api.onrender.com/
 ## Stack
 
 React 19.3.1 o superior · TypeScript `strict` · Vite · Zustand · TanStack React Query · Zod ·
-React Hook Form + `@hookform/resolvers`. Antes de instalar, consulta la versión vigente con `npm view`.
+React Hook Form + `@hookform/resolvers` · Vitest + Testing Library (jsdom). Antes de instalar, consulta la versión vigente con `npm view`.
 
 ## Estructura prevista
 
@@ -143,6 +143,11 @@ Cómo integrarse:
 - Borrar: `ConfirmDialog` y, si era el último de la página, vuelve a la anterior.
 - Rol `user`: misma tabla y filtros, sin "Nuevo" ni acciones por fila.
 - La búsqueda de la API distingue acentos: "mon" no encuentra "Mónica".
+- Teléfono (HU-01): `phone` es `string | null` en `customerSchema` y opcional en `customerFormSchema`
+  (`trim` + `^(\+?[0-9]{7,15})?$`, mensaje igual al de la API). Vacío se envía como `""` y la API guarda
+  `null`; el formulario siempre envía `phone`, porque un `PUT` sin él lo borra. `toCustomerFormValues`
+  pasa `null` a `''` al editar. Input `type="tel"`, `inputMode="numeric"`, `autocomplete="tel"`; la tabla
+  muestra «—» con `sr-only` «Sin teléfono». No se filtra ni se ordena por teléfono.
 
 ## Usuarios (solo admin)
 
@@ -204,8 +209,9 @@ Cómo integrarse:
 
 ## Comandos
 
-`npm run dev` (puerto 5173), `npm run build` (incluye `tsc -b`), `npm run lint` (oxlint) y
-`npx tsc -b` para solo tipar. Node.js `^20.19.0 || >=22.12.0` (requisito de Vite).
+`npm run dev` (puerto 5173), `npm run build` (incluye `tsc -b`), `npm run lint` (oxlint), `npm test`
+(Vitest: `*.test.ts[x]` junto al código, setup en `src/test/setup.ts`, datos ficticios en
+`src/test/customers.ts`) y `npx tsc -b` para solo tipar. Node.js `^20.19.0 || >=22.12.0` (requisito de Vite).
 
 Convenciones de código: TypeScript `strict`, imports con `@/`, comillas simples y sin punto y coma
 (estilo de la plantilla de Vite).
