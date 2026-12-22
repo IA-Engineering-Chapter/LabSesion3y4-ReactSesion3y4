@@ -39,6 +39,11 @@ export const customerFormSchema = z.object({
 
 export type CustomerFormValues = z.infer<typeof customerFormSchema>
 
+// Valores del formulario al editar: la API envía phone null y el input necesita ''
+export function toCustomerFormValues(customer: Customer): CustomerFormValues {
+  return { name: customer.name, lastName: customer.lastName, email: customer.email, phone: customer.phone ?? '' }
+}
+
 // Query params de GET /api/customers; los vacíos no se envían
 export const customerSortFields = ['name', 'lastName', 'email', 'createdAt'] as const
 export type CustomerSortField = (typeof customerSortFields)[number]

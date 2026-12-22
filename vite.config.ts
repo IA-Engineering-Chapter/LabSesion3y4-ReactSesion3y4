@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -16,6 +17,11 @@ export default defineConfig(({ mode }) => {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
+    },
+    // Vitest: componentes en jsdom; las pruebas viven junto al código (*.test.ts[x])
+    test: {
+      environment: 'jsdom',
+      setupFiles: ['./src/test/setup.ts'],
     },
     server: {
       // Mismo origen que la API: la cookie de sesión (SameSite=Strict) viaja sin configurar CORS
