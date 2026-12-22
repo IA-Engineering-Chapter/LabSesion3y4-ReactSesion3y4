@@ -46,7 +46,7 @@ export function CustomerFormModal({ open, customer, onClose }: Props) {
     >
       <CustomerForm
         formId={formId}
-        defaultValues={customer && { name: customer.name, lastName: customer.lastName, email: customer.email }}
+        defaultValues={customer && { name: customer.name, lastName: customer.lastName, email: customer.email, phone: customer.phone ?? '' }}
         onSubmit={handleSubmit}
       />
     </Modal>

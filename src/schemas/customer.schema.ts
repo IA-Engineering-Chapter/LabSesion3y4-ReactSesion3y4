@@ -8,6 +8,7 @@ export const customerSchema = z.object({
   name: z.string(),
   lastName: z.string(),
   email: z.string(),
+  phone: z.string().nullable(),
   createdAt: dateTimeSchema,
   updatedAt: dateTimeSchema.nullable(),
 })
@@ -29,6 +30,11 @@ export const customerFormSchema = z.object({
     .min(1, 'El apellido es obligatorio')
     .max(80, 'El apellido no puede tener más de 80 caracteres'),
   email: emailField,
+  // Opcional: vacío se envía como "" y la API guarda null. Mismo patrón y mensaje que CustomerDto
+  phone: z
+    .string()
+    .trim()
+    .regex(/^(\+?[0-9]{7,15})?$/, 'El teléfono debe tener entre 7 y 15 dígitos, con + opcional al inicio y sin espacios ni guiones'),
 })
 
 export type CustomerFormValues = z.infer<typeof customerFormSchema>
