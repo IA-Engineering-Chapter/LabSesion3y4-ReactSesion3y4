@@ -142,6 +142,9 @@ Cómo integrarse:
   los errores con `applyApiErrors(..., conflictField)` (un 409 de email se muestra en el campo).
 - Borrar: `ConfirmDialog` y, si era el último de la página, vuelve a la anterior.
 - Rol `user`: misma tabla y filtros, sin "Nuevo" ni acciones por fila.
+- Clientes incluyen `phone: string | null` obligatorio en la respuesta. El formulario lo mantiene como
+  cadena siempre presente, acepta vacío o `^\+?[0-9]{7,15}$` y envía `phone` en POST/PUT (incluido `''`
+  al borrar). Un PUT antiguo puede borrar el teléfono: despliega primero el backend compatible y recarga las pestañas abiertas.
 - La búsqueda de la API distingue acentos: "mon" no encuentra "Mónica".
 
 ## Usuarios (solo admin)

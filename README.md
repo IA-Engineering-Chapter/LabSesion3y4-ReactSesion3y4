@@ -15,7 +15,9 @@ Se construyó paso a paso con el wizard de [docs/plan-frontend.md](docs/plan-fro
   variación frente al anterior), gráfico de altas por mes y últimos clientes. Para `admin` suma
   usuarios: total, administradores, distribución por rol con su estado y últimos usuarios.
 - **Clientes** (`/customers`): listado paginado y ordenable, búsqueda por nombre, apellido y email,
-  filtro por fecha de alta, y alta, edición y borrado (solo `admin`). El rol `user` solo consulta.
+  filtro por fecha de alta, teléfono opcional visible para `admin` y `user`, y alta, edición y borrado
+  (solo `admin`). El formulario envía `phone` siempre, incluido `''` al borrar, para que el PUT no elimine
+  un teléfono por omisión en pestañas incompatibles.
 - **Usuarios** (`/users`, solo `admin`): listado, filtros por email, rol y fecha, detalle, alta,
   edición (incluido el cambio de rol entre `user` y `admin`) y borrado. La UI repite las reglas de
   la API: nadie se elimina a sí mismo y el único admin no se elimina ni cambia de rol.

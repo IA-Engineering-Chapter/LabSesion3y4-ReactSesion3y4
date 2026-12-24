@@ -18,7 +18,7 @@ type Props = {
 }
 
 export function CustomerTable({ customers, loading, sort, dir, onSort, canManage, onEdit, onDelete }: Props) {
-  const columns = canManage ? 5 : 4
+  const columns = canManage ? 6 : 5
 
   return (
     <Table>
@@ -34,6 +34,7 @@ export function CustomerTable({ customers, loading, sort, dir, onSort, canManage
           <SortableTh field="email" sort={sort} dir={dir} onSort={onSort}>
             Email
           </SortableTh>
+          <Th>Teléfono</Th>
           <SortableTh field="createdAt" sort={sort} dir={dir} onSort={onSort}>
             Alta
           </SortableTh>
@@ -53,6 +54,7 @@ export function CustomerTable({ customers, loading, sort, dir, onSort, canManage
               <Td className="font-medium text-slate-900 dark:text-white">{customer.name}</Td>
               <Td>{customer.lastName}</Td>
               <Td className="max-w-64 truncate">{customer.email}</Td>
+              <Td className="whitespace-nowrap tabular-nums">{customer.phone ?? '-'}</Td>
               <Td className="whitespace-nowrap tabular-nums">
                 <time dateTime={customer.createdAt}>{formatDate(customer.createdAt)}</time>
               </Td>

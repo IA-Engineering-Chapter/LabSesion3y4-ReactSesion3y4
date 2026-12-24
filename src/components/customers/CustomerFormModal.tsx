@@ -3,7 +3,7 @@ import { CustomerForm } from '@/components/customers/CustomerForm'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { useCreateCustomer, useUpdateCustomer } from '@/hooks/useCustomers'
-import type { Customer, CustomerFormValues } from '@/schemas/customer.schema'
+import { toCustomerFormValues, type Customer, type CustomerFormValues } from '@/schemas/customer.schema'
 
 type Props = {
   open: boolean
@@ -46,7 +46,7 @@ export function CustomerFormModal({ open, customer, onClose }: Props) {
     >
       <CustomerForm
         formId={formId}
-        defaultValues={customer && { name: customer.name, lastName: customer.lastName, email: customer.email }}
+        defaultValues={customer ? toCustomerFormValues(customer) : undefined}
         onSubmit={handleSubmit}
       />
     </Modal>
