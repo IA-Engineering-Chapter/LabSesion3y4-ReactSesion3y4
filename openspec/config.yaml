@@ -1,0 +1,54 @@
+schema: spec-driven
+githubCopilot:
+  cloudAgent: false
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
+
+
+context: |
+  Frontend React 19 + TypeScript strict + Vite, con React Query, Zod y React Hook Form. Lee CLAUDE.md
+  antes de proponer: sus convenciones mandan.
+  El contrato aprobado de la HU vive en el repo del backend:
+  ../QuarkusSesion3y4/docs/sdlc/HU-XX/01-api-contrato.md. Los esquemas Zod repiten sus limites y mensajes.
+  Las llamadas a la API salen solo de src/api/. El JWT va en cookie HttpOnly: nunca se lee ni se guarda.
+  CSRF en cada escritura. La UI oculta acciones segun el rol, pero quien autoriza es la API.
+  Escribir todos los artefactos en espanol.
+
+rules:
+  proposal:
+    - Enlazar la issue de la HU del backend y separar alcance y fuera de alcance.
+  specs:
+    - Escenarios WHEN/THEN observables en pantalla, incluidos los estados cargando, vacio, error, exito y sin permiso.
+  design:
+    - Mapear cada estado de UI a su componente y reutilizar src/components/ui y applyApiErrors.
+  tasks:
+    - Una prueba Vitest + Testing Library por escenario; si falta el script test en package.json, la primera tarea es instalarlos. Cerrar con npm run lint y npm run build.
