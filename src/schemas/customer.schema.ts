@@ -8,6 +8,7 @@ export const customerSchema = z.object({
   name: z.string(),
   lastName: z.string(),
   email: z.string(),
+  phone: z.string().nullable(),
   createdAt: dateTimeSchema,
   updatedAt: dateTimeSchema.nullable(),
 })
@@ -29,9 +30,25 @@ export const customerFormSchema = z.object({
     .min(1, 'El apellido es obligatorio')
     .max(80, 'El apellido no puede tener más de 80 caracteres'),
   email: emailField,
+  phone: z
+    .string()
+    .trim()
+    .refine((phone) => phone === '' || /^\+?[0-9]{7,15}$/.test(phone), {
+      message: 'El teléfono debe tener entre 7 y 15 dígitos, con + opcional al inicio y sin espacios ni guiones',
+    }),
 })
 
 export type CustomerFormValues = z.infer<typeof customerFormSchema>
+
+// Convierte la respuesta nullable en un valor de formulario siempre presente.
+export function toCustomerFormValues(customer: Customer): CustomerFormValues {
+  return {
+    name: customer.name,
+    lastName: customer.lastName,
+    email: customer.email,
+    phone: customer.phone ?? '',
+  }
+}
 
 // Query params de GET /api/customers; los vacíos no se envían
 export const customerSortFields = ['name', 'lastName', 'email', 'createdAt'] as const

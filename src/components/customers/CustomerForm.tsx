@@ -16,7 +16,8 @@ type Props = {
   onSubmit: (values: CustomerFormValues) => Promise<unknown>
 }
 
-const EMPTY: CustomerFormValues = { name: '', lastName: '', email: '' }
+const PHONE_HINT = 'De 7 a 15 dígitos, con + opcional al inicio y sin espacios ni guiones.'
+const EMPTY: CustomerFormValues = { name: '', lastName: '', email: '', phone: '' }
 
 export function CustomerForm({ formId, defaultValues = EMPTY, onSubmit }: Props) {
   const id = useId()
@@ -34,7 +35,7 @@ export function CustomerForm({ formId, defaultValues = EMPTY, onSubmit }: Props)
     try {
       await onSubmit(values)
     } catch (error) {
-      applyApiErrors(error, setError, ['name', 'lastName', 'email'], 'email')
+      applyApiErrors(error, setError, ['name', 'lastName', 'email', 'phone'], 'email')
     }
   }
 
@@ -63,6 +64,24 @@ export function CustomerForm({ formId, defaultValues = EMPTY, onSubmit }: Props)
           />
         </Field>
       </div>
+
+      <Field
+        id={`${id}-phone`}
+        label="Teléfono (opcional)"
+        hint={PHONE_HINT}
+        error={errors.phone?.message}
+      >
+        <Input
+          id={`${id}-phone`}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="+573001234567"
+          invalid={!!errors.phone}
+          aria-describedby={describedBy(`${id}-phone`, errors.phone?.message, PHONE_HINT)}
+          {...register('phone')}
+        />
+      </Field>
 
       <Field id={`${id}-email`} label="Email" error={errors.email?.message}>
         <Input
